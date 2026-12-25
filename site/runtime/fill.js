@@ -16,6 +16,7 @@ self.onmessage = async ({ data: { step, base, rows } }) => {
     if (step.language === 'python') {
       importScripts(base + 'pyodide.js')
       const py = await loadPyodide({ indexURL: base })
+      self.postMessage({ ready: true })
       py.globals.set('payload', JSON.stringify(data))
       const script =
         `import json
@@ -35,6 +36,7 @@ def render(data):
         '\nrender(data)\njson.dumps(calls)'
       calls.push(...JSON.parse(await py.runPythonAsync(script)))
     } else {
+      self.postMessage({ ready: true })
       const render = new Function(
         'report',
         'sheet',
